@@ -52,13 +52,13 @@ function Row({ channel, top, winStart, winEnd, now, active, cursorT, load, onPla
 
   return (
     <div
-      className="absolute left-0 flex border-b border-zinc-800/70"
+      className="absolute left-0 flex border-b border-line/70"
       style={{ top, height: ROW, width: LEFT + totalW }}
     >
       <button
         onClick={() => onPlay(channel)}
         title={channel.name}
-        className={`sticky left-0 z-20 flex items-center gap-2 px-2 text-left border-r border-zinc-800 ${active ? 'bg-sky-950' : 'bg-zinc-950 hover:bg-zinc-900'}`}
+        className={`sticky left-0 z-20 flex items-center gap-2.5 border-r border-line px-2.5 text-left transition-colors ${active ? 'bg-[#16213a]' : 'bg-panel hover:bg-raised'}`}
         style={{ width: LEFT, height: ROW }}
       >
         <Logo src={channel.logo} name={channel.name} size={32} />
@@ -70,8 +70,10 @@ function Row({ channel, top, winStart, winEnd, now, active, cursorT, load, onPla
 
       <div className="relative" style={{ width: totalW, height: ROW }}>
         {progs && progs.length === 0 && (
-          <div className="absolute inset-y-1 left-0 right-0 grid items-center px-3 text-xs text-zinc-600">
-            Sin información de programación
+          <div className="absolute inset-y-1 left-0 right-0 grid items-center text-xs text-zinc-600">
+            <span className="sticky w-max px-3" style={{ left: LEFT }}>
+              Sin información de programación
+            </span>
           </div>
         )}
         {progs?.map((p) => {
@@ -91,11 +93,11 @@ function Row({ channel, top, winStart, winEnd, now, active, cursorT, load, onPla
               tabIndex={-1}
               className={`absolute top-1 bottom-1 text-left rounded border text-xs ${
                 live
-                  ? 'bg-sky-800/70 border-sky-500 hover:bg-sky-700'
+                  ? 'border-accent/60 bg-accent/20 hover:bg-accent/30'
                   : past
-                    ? 'bg-zinc-900 border-zinc-800 text-zinc-500 hover:bg-zinc-800'
-                    : 'bg-zinc-800 border-zinc-700 hover:bg-zinc-700'
-              } ${cursorT !== null && p.start <= cursorT && cursorT < p.stop ? 'ring-2 ring-amber-400 z-10' : ''}`}
+                    ? 'border-line/60 bg-raised/40 text-zinc-500 hover:bg-raised'
+                    : 'border-line bg-raised hover:bg-[#212736]'
+              } ${cursorT !== null && p.start <= cursorT && cursorT < p.stop ? 'z-10 ring-2 ring-white/80' : ''}`}
               // clip-path (not overflow:hidden) so the inner title can stick to the visible left edge
               style={{ left, width: Math.max(width - 2, 2), clipPath: 'inset(0)' }}
             >
@@ -275,14 +277,15 @@ export function EpgGrid({ version }: { version: number }) {
 
   return (
     <div className="flex flex-col flex-1 min-h-0">
-      <div className="flex items-center border-b border-zinc-800">
-        <div className="flex-1 min-w-0">
+      <div className="flex items-center border-b border-line bg-panel">
+        <div className="min-w-0 flex-1">
           <ChannelFilters compact />
         </div>
         <button
           onClick={() => scrollToNow(true)}
-          className="m-2 shrink-0 px-3 py-1.5 rounded bg-red-600 text-sm"
+          className="btn mr-2.5 shrink-0"
         >
+          <span className="h-2 w-2 rounded-full bg-live" />
           Ahora
         </button>
       </div>
@@ -291,11 +294,11 @@ export function EpgGrid({ version }: { version: number }) {
         <div className="relative" style={{ width: LEFT + totalW, height: HEAD + virt.getTotalSize() }}>
           {/* time header (sticky top) */}
           <div
-            className="sticky top-0 z-30 flex border-b border-zinc-700 bg-zinc-950"
+            className="sticky top-0 z-30 flex border-b border-line bg-panel"
             style={{ height: HEAD, width: LEFT + totalW }}
           >
             <div
-              className="sticky left-0 z-40 bg-zinc-950 border-r border-zinc-800 px-2 text-xs text-zinc-500 grid items-center"
+              className="sticky left-0 z-40 grid items-center border-r border-line bg-panel px-3 text-xs font-medium uppercase tracking-wider text-zinc-500"
               style={{ width: LEFT }}
             >
               Canal
@@ -304,7 +307,7 @@ export function EpgGrid({ version }: { version: number }) {
               {ticks.map((t) => (
                 <div
                   key={t.x}
-                  className={`absolute top-0 bottom-0 border-l pl-1 text-xs grid items-center ${t.hour ? 'border-zinc-600 text-zinc-300' : 'border-zinc-800 text-zinc-500'}`}
+                  className={`absolute top-0 bottom-0 border-l pl-1 text-xs grid items-center ${t.hour ? 'border-[#3a4256] text-zinc-300' : 'border-line text-zinc-500'}`}
                   style={{ left: t.x }}
                 >
                   {t.label}
@@ -338,7 +341,7 @@ export function EpgGrid({ version }: { version: number }) {
           {/* "now" line */}
           {nowX >= 0 && nowX <= totalW && (
             <div
-              className="absolute top-0 bottom-0 w-px bg-red-500 z-10 pointer-events-none"
+              className="pointer-events-none absolute bottom-0 top-0 z-10 w-px bg-live"
               style={{ left: LEFT + nowX }}
             />
           )}
@@ -346,22 +349,22 @@ export function EpgGrid({ version }: { version: number }) {
       </div>
 
       {selected && (
-        <div className="border-t border-zinc-700 bg-zinc-900 p-3 text-sm flex gap-3">
-          <div className="flex-1 min-w-0">
-            <div className="font-medium">{selected.prog.title || 'Sin título'}</div>
-            <div className="text-zinc-400 text-xs mb-1">
+        <div className="flex gap-4 border-t border-line bg-panel p-4 text-sm">
+          <div className="min-w-0 flex-1">
+            <div className="font-semibold">{selected.prog.title || 'Sin título'}</div>
+            <div className="mb-1.5 text-xs text-zinc-500">
               {selected.channel.name} · {dayHm.format(selected.prog.start)} – {hm.format(selected.prog.stop)}
               {selected.prog.stop <= now ? ' · Finalizado' : selected.prog.start > now ? ' · Próximamente' : ' · En emisión'}
             </div>
-            <p className="text-zinc-300 max-h-24 overflow-auto">
+            <p className="max-h-24 overflow-auto text-zinc-400">
               {selected.prog.desc || 'Sin sinopsis disponible.'}
             </p>
           </div>
-          <div className="flex flex-col gap-2 shrink-0">
-            <button onClick={() => onPlay(selected.channel)} className="px-3 py-1.5 rounded bg-sky-600 text-xs">
+          <div className="flex shrink-0 flex-col gap-2">
+            <button onClick={() => onPlay(selected.channel)} className="btn btn-primary">
               Ver canal
             </button>
-            <button onClick={() => setSelected(null)} className="px-3 py-1.5 rounded bg-zinc-800 text-xs">
+            <button onClick={() => setSelected(null)} className="btn">
               Cerrar
             </button>
           </div>

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import Hls from 'hls.js'
 import type Mpegts from 'mpegts.js'
 import { detectKind } from '../lib/streamType'
+import { IconFullscreen, IconMute, IconPause, IconPlay, IconSkip, IconTv, IconVolume } from './icons'
 
 type Status = 'idle' | 'loading' | 'live' | 'error'
 
@@ -67,7 +68,7 @@ export function VideoPlayer({ src, muted, onMutedChange, onNext }: Props) {
       if (retries >= MAX_RETRIES) return fail(`No se pudo conectar (${reason})`)
       retries++
       setStatus('loading')
-      setMessage(`Reintentando (${retries}/${MAX_RETRIES})…`)
+      setMessage(`Reintentando (${retries}/${MAX_RETRIES})`)
       retryTimer = setTimeout(start, Math.min(1000 * 2 ** retries, 15000))
     }
 
@@ -167,31 +168,53 @@ export function VideoPlayer({ src, muted, onMutedChange, onNext }: Props) {
     else void containerRef.current?.requestFullscreen()
   }
 
-  const badge =
+  const pill =
     status === 'live'
-      ? { text: 'En vivo', cls: 'bg-red-600' }
+      ? { text: 'En vivo', dot: 'bg-live animate-pulse' }
       : status === 'loading'
-        ? { text: message || 'Cargando…', cls: 'bg-amber-600' }
+        ? { text: message || 'Cargando', dot: 'bg-amber-400 animate-pulse' }
         : status === 'error'
-          ? { text: 'Error de conexión', cls: 'bg-zinc-700' }
-          : { text: 'Elegí un canal', cls: 'bg-zinc-700' }
+          ? { text: 'Sin señal', dot: 'bg-zinc-500' }
+          : null
+
+  const iconBtn = 'grid h-9 w-9 place-items-center rounded-full transition-colors hover:bg-white/15'
 
   return (
-    <div ref={containerRef} className="relative bg-black aspect-video w-full group">
-      <video ref={videoRef} className="w-full h-full" playsInline onClick={togglePlay} />
-      <span className={`absolute top-2 left-2 text-xs px-2 py-1 rounded ${badge.cls}`}>{badge.text}</span>
+    <div
+      ref={containerRef}
+      className="group relative aspect-video w-full overflow-hidden rounded-xl bg-black shadow-lg ring-1 ring-line"
+    >
+      <video ref={videoRef} className="h-full w-full" playsInline onClick={togglePlay} />
+
+      {status === 'idle' && (
+        <div className="absolute inset-0 grid place-items-center">
+          <div className="flex flex-col items-center gap-2 text-zinc-600">
+            <IconTv className="h-10 w-10" />
+            <span className="text-sm">Elegí un canal para empezar</span>
+          </div>
+        </div>
+      )}
+
+      {pill && (
+        <span className="absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-white backdrop-blur">
+          <span className={`h-1.5 w-1.5 rounded-full ${pill.dot}`} />
+          {pill.text}
+        </span>
+      )}
 
       {status === 'error' && (
-        <div className="absolute inset-0 grid place-items-center bg-black/70 p-3 text-center">
-          <div className="space-y-2">
-            <p className="text-sm">{message || 'No se pudo reproducir este canal'}</p>
-            <p className="text-xs text-zinc-400">Muchos canales de listas públicas están caídos o bloqueados por región.</p>
+        <div className="absolute inset-0 grid place-items-center bg-black/80 p-4 text-center backdrop-blur-sm">
+          <div className="max-w-sm space-y-3">
+            <p className="text-sm font-medium">{message || 'No se pudo reproducir este canal'}</p>
+            <p className="text-xs text-zinc-400">
+              Muchos canales de listas públicas están caídos o bloqueados por región.
+            </p>
             <div className="flex justify-center gap-2">
-              <button onClick={() => setReloadKey((k) => k + 1)} className="px-3 py-1.5 rounded bg-sky-600 text-xs">
+              <button onClick={() => setReloadKey((k) => k + 1)} className="btn btn-primary">
                 Reintentar
               </button>
               {onNext && (
-                <button onClick={onNext} className="px-3 py-1.5 rounded bg-zinc-700 text-xs">
+                <button onClick={onNext} className="btn">
                   Siguiente canal
                 </button>
               )}
@@ -200,12 +223,21 @@ export function VideoPlayer({ src, muted, onMutedChange, onNext }: Props) {
         </div>
       )}
 
-      <div className="absolute bottom-0 inset-x-0 flex items-center gap-3 p-2 bg-gradient-to-t from-black/80 to-transparent opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
-        <button onClick={togglePlay} aria-label={paused ? 'Reproducir' : 'Pausar'}>
-          {paused ? '▶' : '⏸'}
+      <div
+        className={`absolute inset-x-0 bottom-0 flex items-center gap-1 bg-gradient-to-t from-black/85 to-transparent px-2 pb-2 pt-8 text-white transition-opacity focus-within:opacity-100 group-hover:opacity-100 ${
+          paused ? 'opacity-100' : 'opacity-0'
+        } ${status === 'idle' ? 'hidden' : ''}`}
+      >
+        <button onClick={togglePlay} className={iconBtn} aria-label={paused ? 'Reproducir' : 'Pausar'}>
+          {paused ? <IconPlay className="h-5 w-5" /> : <IconPause className="h-5 w-5" />}
         </button>
-        <button onClick={() => onMutedChange(!muted)} aria-label="Silenciar (M)">
-          {muted || volume === 0 ? '🔇' : '🔊'}
+        {onNext && (
+          <button onClick={onNext} className={iconBtn} aria-label="Siguiente canal (PageDown)" title="Siguiente canal">
+            <IconSkip className="h-5 w-5" />
+          </button>
+        )}
+        <button onClick={() => onMutedChange(!muted)} className={iconBtn} aria-label="Silenciar (M)">
+          {muted || volume === 0 ? <IconMute className="h-5 w-5" /> : <IconVolume className="h-5 w-5" />}
         </button>
         <input
           type="range"
@@ -220,11 +252,11 @@ export function VideoPlayer({ src, muted, onMutedChange, onNext }: Props) {
             if (videoRef.current) videoRef.current.volume = v
             onMutedChange(v === 0)
           }}
-          className="w-24"
+          className="w-24 accent-accent"
         />
         <span className="flex-1" />
-        <button onClick={toggleFullscreen} aria-label="Pantalla completa (F)">
-          ⛶
+        <button onClick={toggleFullscreen} className={iconBtn} aria-label="Pantalla completa (F)">
+          <IconFullscreen className="h-5 w-5" />
         </button>
       </div>
     </div>
