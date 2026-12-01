@@ -2,5 +2,6 @@ name = "tvstreaming-proxy"
 main = "proxy.ts"
 compatibility_date = "2026-01-01"
 
-# [vars]
-# ALLOWED_ORIGIN = "https://tu-app.pages.dev"
+# Only these origins may use the proxy (origin = scheme + host, no path, no trailing slash).
+[vars]
+ALLOWED_ORIGIN = "https://ernestofs7.github.io,http://localhost:5173"

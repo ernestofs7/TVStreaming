@@ -28,11 +28,12 @@ function cors(origin: string): Record<string, string> {
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const reqOrigin = req.headers.get('Origin') ?? ''
-    const allowed = env.ALLOWED_ORIGIN
-    if (allowed && reqOrigin && reqOrigin !== allowed) {
+    // ALLOWED_ORIGIN: one origin or a comma-separated list, e.g. "https://user.github.io,http://localhost:5173"
+    const allowedList = (env.ALLOWED_ORIGIN ?? '').split(',').map((s) => s.trim()).filter(Boolean)
+    if (allowedList.length && reqOrigin && !allowedList.includes(reqOrigin)) {
       return new Response('Forbidden origin', { status: 403 })
     }
-    const headers = cors(allowed || '*')
+    const headers = cors(allowedList.length ? (reqOrigin || allowedList[0]) : '*')
 
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers })
     if (req.method !== 'GET') return new Response('Method not allowed', { status: 405, headers })

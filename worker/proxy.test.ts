@@ -67,6 +67,15 @@ describe('proxy', () => {
     expect(ok.headers.get('Access-Control-Allow-Origin')).toBe('https://app.example')
   })
 
+  it('accepts a comma-separated ALLOWED_ORIGIN list', async () => {
+    const env = { ALLOWED_ORIGIN: 'https://app.example, http://localhost:5173' }
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('ok')))
+    const r = await call('https://example.com/a', { env, headers: { Origin: 'http://localhost:5173' } })
+    expect(r.status).toBe(200)
+    expect(r.headers.get('Access-Control-Allow-Origin')).toBe('http://localhost:5173')
+    expect((await call('https://example.com/a', { env, headers: { Origin: 'https://evil.example' } })).status).toBe(403)
+  })
+
   it('answers preflight and rejects other methods', async () => {
     expect((await call('https://example.com/a', { method: 'OPTIONS' })).status).toBe(204)
     expect((await call('https://example.com/a', { method: 'POST' })).status).toBe(405)
