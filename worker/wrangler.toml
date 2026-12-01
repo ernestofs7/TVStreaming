@@ -1,0 +1,6 @@
+name = "tvstreaming-proxy"
+main = "proxy.ts"
+compatibility_date = "2026-01-01"
+
+# [vars]
+# ALLOWED_ORIGIN = "https://tu-app.pages.dev"
